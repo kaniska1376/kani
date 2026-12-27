@@ -18,3 +18,15 @@ const messages=c.messages.map(x=>{const p=document.createElement('p');const b=do
 }catch(e){}}
 function connect(){const ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws?matchId=demo&since='+last);ws.onopen=()=>$('status').textContent='● Connected';ws.onmessage=e=>{try{const b=JSON.parse(e.data).ball;if(b&&b.seq>last){balls.push(b);last=b.seq;render()}}catch(err){}};ws.onclose=()=>{$('status').textContent='Reconnecting';setTimeout(connect,1800)};ws.onerror=()=>ws.close()}
 account();connect();refresh();setInterval(refresh,4000);
+let insightBusy=false;
+async function updateInsights(){
+ if(insightBusy)return;insightBusy=true;
+ try{
+  const d=await api('matches/demo/insights');
+  $('boundaries').textContent=d.boundaries;$('dots').textContent=d.dots;
+  const max=Math.max(12,...d.overs.map(x=>x.runs));
+  const bars=d.overs.map(x=>{const el=document.createElement('div');el.className='momentum-col';el.title='Over '+x.over+': '+x.runs+' runs';const bar=document.createElement('span');bar.style.height=Math.max(3,100*x.runs/max)+'%';const label=document.createElement('small');label.textContent=x.over;el.append(bar,label);return el});
+  $('momentum').replaceChildren(...bars);
+ }catch(e){}finally{insightBusy=false}
+}
+updateInsights();setInterval(updateInsights,5000);
