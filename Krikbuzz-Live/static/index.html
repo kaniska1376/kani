@@ -1,1 +1,25 @@
-<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>Krikbuzz Live</title><link rel="stylesheet" href="/static/style.css"></head><body><header><b>🏏 Krikbuzz Live</b><span id="status">Connecting</span></header><main><section><h1>India vs Australia</h1><p>Live · T20 · Demo simulation</p><h2 id="score">0/0</h2><p id="detail">Waiting for deliveries</p><div id="balls"></div></section><section><h2>Fan account</h2><input id="name" placeholder="Name (signup only)"><input id="email" type="email" placeholder="Email"><input id="password" type="password" placeholder="Password (8+ characters)"><button onclick="auth('signup')">Sign up</button><button onclick="auth('login')">Login</button><p id="notice"></p></section><section><h2>Predict next over</h2><p id="next"></p><div id="choices"><button onclick="predict('0-5')">0–5</button><button onclick="predict('6-10')">6–10</button><button onclick="predict('11+')">11+</button></div><h3>Leaderboard</h3><div id="leader"></div></section><section><h2>Live chat</h2><div id="messages"></div><input id="message" placeholder="Write a message" maxlength="300"><button onclick="chat()">Send</button></section><section><h2>Match assistant</h2><input id="question" placeholder="Ask about the match"><button onclick="ask()">Ask</button><p id="answer"></p></section></main><script src="/static/app.js"></script></body></html>
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101b2b"><title>Krikbuzz Live | Match Centre</title><link rel="stylesheet" href="/static/style.css"></head>
+<body>
+<header class="top"><div class="nav"><a class="brand" href="#match"><span class="logo">K<span>•</span></span><span>Krikbuzz <em>Live</em></span></a><nav aria-label="Main navigation"><a href="#match">Match</a><a href="#predict">Predict</a><a href="#community">Community</a></nav><button class="outline" id="accountBtn">Sign in</button></div></header>
+<main>
+<div class="eyebrow"><span class="pulse"></span> LIVE MATCH CENTRE <span class="sep">/</span> T20 SIMULATION</div>
+<div class="layout">
+<div class="primary">
+<section class="hero" id="match">
+<div class="hero-top"><span class="live"><i></i> LIVE</span><span>International · T20</span></div>
+<div class="teams"><div class="team"><div class="flag india"><span>✳</span></div><strong>India</strong><small>IND</small></div><div class="versus">VS</div><div class="team"><div class="flag aus">✦</div><strong>Australia</strong><small>AUS</small></div></div>
+<div class="scorebox"><div><div class="muted">CURRENT INNINGS</div><div id="score">0 <small>runs</small></div><div id="detail">Waiting for first delivery</div></div><div class="rate"><span>RUN RATE</span><strong id="rate">—</strong></div></div>
+<div class="recent"><div class="section-label">RECENT DELIVERIES <span id="status">Connecting</span></div><div id="balls"></div></div>
+</section>
+<section class="panel" id="predict"><div class="heading"><div><div class="kicker">FAN CHALLENGE</div><h2>Predict the next over</h2></div><span class="symbol">◎</span></div><p id="next">Loading next over…</p><div class="choices" id="choices"><button data-bucket="0-5"><b>0–5</b><small>Runs</small></button><button data-bucket="6-10"><b>6–10</b><small>Runs</small></button><button data-bucket="11+"><b>11+</b><small>Runs</small></button></div><p class="hint">10 points for an exact pick · 3 for an adjacent bucket</p></section>
+<section class="panel" id="community"><div class="heading"><div><div class="kicker">FAN ZONE</div><h2>Live discussion</h2></div><span class="symbol">◌</span></div><div id="messages" class="messages"><p>No messages yet. Start the conversation.</p></div><form id="chatForm" class="inline"><input id="message" placeholder="Share your match thoughts…" maxlength="300" required><button>Send</button></form></section>
+</div>
+<aside>
+<section class="panel"><div class="kicker">RANKINGS</div><h2>Leaderboard</h2><p class="hint">Top fan predictions</p><div id="leader"></div></section>
+<section class="panel assistant"><div class="kicker">MATCH INTELLIGENCE</div><h2>Match assistant</h2><p>Ask for a live match summary based on the current score.</p><form id="askForm"><input id="question" placeholder="What is the current score?" required><button>Ask assistant</button></form><p id="answer" aria-live="polite"></p></section>
+</aside>
+</div><footer>Krikbuzz Live · Simulated match centre · Built for cricket fans</footer>
+</main>
+<dialog id="authDialog"><div class="dialog-head"><h2>Fan account</h2><button class="outline" id="closeAuth" aria-label="Close">×</button></div><p>Sign in to predict and join the discussion.</p><form id="authForm"><label>Name <input id="name" placeholder="Your name (for signup)"></label><label>Email <input id="email" type="email" required></label><label>Password <input id="password" type="password" minlength="8" required></label><div class="inline"><button type="submit" value="login">Sign in</button><button type="submit" value="signup" class="outline">Create account</button></div></form><p id="notice" role="status"></p></dialog>
+<div id="toast" role="status" aria-live="polite"></div><script src="/static/app.js"></script></body></html>
