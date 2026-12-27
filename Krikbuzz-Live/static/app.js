@@ -30,3 +30,17 @@ async function updateInsights(){
  }catch(e){}finally{insightBusy=false}
 }
 updateInsights();setInterval(updateInsights,5000);
+
+let historyBusy=false;
+async function syncPick(){
+ if(!token||!nextPred||historyBusy)return;
+ const key=nextPred.key, session=token;historyBusy=true;
+ try{
+  const d=await api('matches/demo/my-predictions');
+  if(session!==token||key!==nextPred?.key)return;
+  const pick=d.predictions.find(p=>p.innings===nextPred.innings&&p.over_no===nextPred.over);
+  document.querySelectorAll('[data-bucket]').forEach(b=>b.classList.toggle('selected',!!pick&&b.dataset.bucket===pick.bucket));
+  $('pickHistory').textContent=pick?'Your pick: '+pick.bucket+' runs · locked in':d.predictions.length+' previous picks';
+ }catch(e){}finally{historyBusy=false}
+}
+setInterval(syncPick,3000);syncPick();
