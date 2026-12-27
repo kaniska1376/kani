@@ -3,7 +3,7 @@ services:
     name: krikbuzz-live
     runtime: python
     rootDir: Krikbuzz-Live
-    plan: starter
+    plan: free
     buildCommand: pip install -r requirements.txt
     startCommand: gunicorn -w 1 --threads 20 -b 0.0.0.0:$PORT app:app
     healthCheckPath: /api/health
@@ -11,10 +11,6 @@ services:
       - key: SECRET_KEY
         generateValue: true
       - key: DB_PATH
-        value: /var/data/krikbuzz.db
+        value: krikbuzz.db
       - key: PYTHON_VERSION
         value: 3.12.8
-    disk:
-      name: krikbuzz-data
-      mountPath: /var/data
-      sizeGB: 1
