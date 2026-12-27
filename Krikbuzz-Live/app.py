@@ -1,4 +1,4 @@
-import os, sqlite3, time, threading, random, json, re
+import os, sqlite3, time, threading, random, json, re, secrets
 from functools import wraps
 from flask import Flask, request, jsonify, send_from_directory
 from flask_sock import Sock
@@ -7,7 +7,7 @@ import jwt
 
 app = Flask(__name__, static_folder="static")
 sock = Sock(app)
-SECRET = os.environ.get("SECRET_KEY", "local-development-only-change-me")
+SECRET = os.environ.get("SECRET_KEY") or secrets.token_hex(32)
 DB = os.environ.get("DB_PATH", "krikbuzz.db")
 lock = threading.Lock()
 def db():
@@ -105,6 +105,14 @@ def predict(mid):
         try: c.execute("INSERT INTO predictions VALUES(?,?,?,?)",(request.uid,i,o,b))
         except sqlite3.IntegrityError: return jsonify(error="Already predicted"),409
     return jsonify(ok=True),201
+@app.get("/api/matches/<mid>/my-predictions")
+@auth
+def my_predictions(mid):
+    if mid!="demo": return jsonify(error="Not found"),404
+    with db() as c:
+        rows=c.execute("SELECT innings,over_no,bucket FROM predictions WHERE user_id=? ORDER BY innings,over_no",(request.uid,)).fetchall()
+    return jsonify(predictions=[dict(r) for r in rows])
+
 @app.get("/api/matches/<mid>/leaderboard")
 def leaderboard(mid):
     if mid!="demo": return jsonify(error="Not found"),404
