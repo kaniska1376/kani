@@ -42,7 +42,7 @@ def signup():
     email=str(d.get("email","")).strip().lower(); pw=str(d.get("password","")); name=str(d.get("name","")).strip()
     if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+",email) or len(pw)<8 or not name or len(name)>60:
         return jsonify(error="Valid email, name and 8-character password required"),400
-    role="admin" if os.environ.get("ADMIN_EMAIL","").lower()==email and os.environ.get("ADMIN_EMAIL") else "fan"
+    role="fan"  # Public signup never grants administrative privileges.
     try:
         with db() as c:
             cur=c.execute("INSERT INTO users(email,password,name,role) VALUES(?,?,?,?)",(email,generate_password_hash(pw),name,role))
@@ -135,6 +135,22 @@ def chat(mid):
         if n>=5: return jsonify(error="Rate limit exceeded"),429
         c.execute("INSERT INTO chat(user_id,text,ts) VALUES(?,?,?)",(request.uid,t,time.time()))
     return jsonify(ok=True),201
+@app.get("/api/matches/<mid>/insights")
+def insights(mid):
+    if mid!="demo": return jsonify(error="Not found"),404
+    with db() as c:
+        last=c.execute("SELECT * FROM balls ORDER BY seq DESC LIMIT 1").fetchone()
+        if not last: return jsonify(runs=0,balls=0,rate=0,boundaries=0,dots=0,overs=[],innings=1)
+        rows=c.execute("SELECT over_no,ball,runs FROM balls WHERE innings=? ORDER BY seq",(last["innings"],)).fetchall()
+    total=sum(r["runs"] for r in rows)
+    overs={}
+    for r in rows:
+        o=r["over_no"]+1
+        overs[o]=overs.get(o,0)+r["runs"]
+    return jsonify(innings=last["innings"],runs=total,balls=len(rows),rate=round(total*6/len(rows),2),
+        boundaries=sum(r["runs"] in (4,6) for r in rows),dots=sum(r["runs"]==0 for r in rows),
+        overs=[{"over":k,"runs":v} for k,v in overs.items()])
+
 @app.post("/api/matches/<mid>/ask")
 def ask(mid):
     if mid!="demo": return jsonify(error="Not found"),404
@@ -142,8 +158,20 @@ def ask(mid):
     with db() as c:
         r=c.execute("SELECT * FROM balls ORDER BY seq DESC LIMIT 1").fetchone()
         if not r: return jsonify(answer="No deliveries yet.")
-        total=c.execute("SELECT coalesce(sum(runs),0) FROM balls WHERE innings=?",(r["innings"],)).fetchone()[0]
-    return jsonify(answer=f"Innings {r['innings']}: {total} runs after {r['over_no']}.{r['ball']} overs. Last ball: {r['runs']} runs. This is a data-based summary, not a prediction.")
+        rows=c.execute("SELECT runs,over_no FROM balls WHERE innings=? ORDER BY seq",(r["innings"],)).fetchall()
+    total=sum(x["runs"] for x in rows)
+    rate=total*6/len(rows)
+    if "boundar" in q or "six" in q or "four" in q:
+        answer=f"Boundary breakdown: {sum(x['runs']==4 for x in rows)} fours and {sum(x['runs']==6 for x in rows)} sixes in this innings."
+    elif "dot" in q:
+        answer=f"There have been {sum(x['runs']==0 for x in rows)} dot balls in this innings."
+    elif "rate" in q or "rr" in q:
+        answer=f"Current run rate is {rate:.2f} runs per over."
+    elif "last" in q or "recent" in q:
+        answer="Last six deliveries: "+", ".join(str(x["runs"]) for x in rows[-6:])+" runs."
+    else:
+        answer=f"Innings {r['innings']}: {total} runs after {len(rows)//6}.{len(rows)%6} overs. Run rate: {rate:.2f}."
+    return jsonify(answer=answer+" (Simulated match data.)")
 @app.post("/api/matches/<mid>/simulate")
 @auth
 def simulate(mid):
